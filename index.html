@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>When Costco drops the price. Costco Adjuster.</title>
+<meta name="description" content="Check any Costco.com order against Costco’s price-adjustment terms in your browser, preview the app with sample data, and run the local app for real.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E31837'/%3E%3C/svg%3E">
+<style>
+/* Hallmark · shape: Workbench · genre: editorial · theme: Grid (adapted for web) · job: try · draw: 279630
+ * hero: Counter · nav: edge-aligned · footer: colophon block · imagery: screenshots 6 (app captures) · signature: overprint head crossing the ultramarine field
+ * axes: light/grotesk-sans/cool · posture: full-palette · contrast: pass · fold: pass · v2.0.0
+ * web adaptation: CTAs split into "Try it" (in-browser app at app/) and "Run it for real" (local app at localhost:3000/app); checker teaser + real section added. */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, the first pass had three left-text/right-screen splits in a row; varied with a Switcher, a table and a statement */
+/* Hallmark · hero-review: subagent · 2 findings · 2 resolved · visual 540px at 1440; field and overprint kept at 375 */
+/* Hallmark · finish-review: subagent · 4 findings · 4 resolved · overprint in register, hero fits 1280 and 1440, heads name Costco’s terms and the flow */
+/* Hallmark · dismissed 58 · the page carries the checker preview and local-app instructions the brief requires; every word is product copy */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root { --container-w: min(100%, var(--container)); }
+
+html { scroll-behavior: smooth; }
+body { font-size: 17px; line-height: 1.5; }
+
+.skip { position: absolute; left: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); text-decoration: none; }
+.skip:focus-visible { top: var(--space-md); }
+
+/* Wordmark */
+.wordmark { display: inline-flex; align-items: center; gap: var(--space-sm); color: var(--color-ink); font-size: var(--text-lg); text-decoration: none; }
+.wordmark::before { content: ""; width: 1.84em; height: 1.84em; background: var(--color-mark); flex: none; }
+.wordmark__text { display: flex; flex-direction: column; font-family: var(--font-display); line-height: 0.92; letter-spacing: -0.02em; }
+.wordmark__first { font-weight: 700; }
+.wordmark__second { font-weight: 400; }
+
+/* Controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding-inline: var(--space-lg); border: 0; border-radius: 0; background: var(--color-ink); color: var(--color-paper); font: 500 var(--text-md)/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-ink-2); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn--paper { background: var(--color-paper); color: var(--color-ink); }
+.btn--paper:hover { background: var(--color-paper-2); }
+.btn--sm { min-height: 44px; padding-inline: var(--space-md); font-size: var(--text-sm); }
+.link { color: var(--color-ink); font-weight: 500; text-decoration: underline; text-decoration-thickness: var(--rule-hair); text-underline-offset: 0.32em; transition: color var(--dur-short) var(--ease-out); }
+.link:hover { color: var(--color-mark); }
+.link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.link--paper { color: var(--color-paper); }
+.link--paper:hover { color: var(--color-paper-2); }
+
+/* Nav */
+.nav { background: var(--color-paper); padding-block: var(--space-xs); }
+.nav__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); min-height: 52px; }
+.nav__links { display: flex; align-items: center; gap: var(--space-xl); }
+.nav__links > a:not(.btn) { color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; text-decoration: none; transition: color var(--dur-short) var(--ease-out); }
+.nav__links > a:not(.btn):hover { color: var(--color-mark); }
+.nav__links > a:not(.btn):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+
+/* Hero */
+.hero { position: relative; overflow: clip; background: var(--color-paper); padding-block: var(--space-lg) var(--space-xs); }
+.hero__field { position: absolute; top: 0; bottom: 0; right: 0; left: calc((100% - var(--container-w)) / 2 + var(--gutter) + (var(--container-w) - 2 * var(--gutter) - 2 * var(--gap-columns)) / 3); background: var(--color-field); color: var(--color-field-ink); }
+.hero__inner { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-md); }
+.hero__head { grid-column: 1 / -1; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(4rem, 7.5vw, 8.25rem); letter-spacing: -0.045em; line-height: 0.9; }
+.hero__head-inner { position: relative; }
+.hero__head h1 { max-width: none; font-size: inherit; letter-spacing: inherit; line-height: inherit; text-wrap: wrap; }
+.overprint { position: absolute; inset: 0; color: var(--color-field-ink); font-family: var(--font-display); font-weight: var(--display-weight); font-size: inherit; letter-spacing: inherit; line-height: inherit; text-wrap: wrap; clip-path: inset(0 0 0 calc((100% - 2 * var(--gap-columns)) / 3)); pointer-events: none; }
+.hero__text { position: relative; z-index: 1; grid-column: 1 / 5; align-self: end; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-lg); }
+.hero__text .lead { max-width: 34ch; }
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
+.shot { margin: 0; aspect-ratio: 16 / 10; }
+.hero__shot { position: relative; z-index: 1; grid-column: 5 / 13; }
+.caption { margin-top: var(--space-sm); font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.hero .caption { color: var(--color-field-ink); }
+
+/* Product captures keep the app’s own colours; the theme’s duotone is for photographs. */
+[data-slot][data-kind="product"] { background: var(--color-paper); }
+[data-slot][data-kind="product"] > img { filter: none; mix-blend-mode: normal; }
+[data-slot][data-kind="product"]::before { display: none; }
+
+/* Check an order */
+.check { background: var(--color-paper); padding-block: var(--section-gap-s); }
+.check__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: center; }
+.check__text { grid-column: 1 / 6; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-lg); }
+.check__text .lead { max-width: 46ch; }
+.check__preview { grid-column: 7 / 13; display: flex; flex-direction: column; gap: var(--space-md); }
+.verdict-card { background: var(--color-paper); border: 1px solid var(--color-rule); padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
+.verdict-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); }
+.verdict-card__name { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.02em; line-height: 1.2; }
+.verdict-card__meta { font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-2xs); font-variant-numeric: tabular-nums; }
+.verdict-card__pill { font-size: var(--text-xs); font-weight: 700; padding: var(--space-2xs) var(--space-sm); border-radius: 999px; background: var(--color-ok-tint); color: var(--color-ok); white-space: nowrap; }
+.verdict-card--look .verdict-card__pill { background: var(--color-warn-tint); color: var(--color-warn); }
+.verdict-card__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); border-top: 1px solid var(--color-rule); padding-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.verdict-card__amount { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); letter-spacing: -0.03em; color: var(--color-ok); }
+.verdict-card--look .verdict-card__amount { color: var(--color-warn); }
+.verdict-card__deadline { font-size: var(--text-sm); font-weight: 500; color: var(--color-mark-text); }
+.verdict-card--look .verdict-card__deadline { color: var(--color-warn); }
+.check__note { font-size: var(--text-sm); color: var(--color-muted); max-width: 44ch; }
+
+/* How it works */
+.how { padding-block: var(--section-gap-s); }
+.how__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-md); align-items: baseline; }
+.how__head h2 { grid-column: 1 / 7; }
+.how__head .lead { grid-column: 7 / 13; }
+.switch { margin-top: var(--space-2xl); }
+.steps { display: flex; flex-wrap: wrap; column-gap: var(--space-xl); row-gap: var(--space-xs); }
+.step-tab { appearance: none; border: 0; padding: 0; background: none; color: var(--color-ink); font: var(--display-weight) var(--text-section)/1 var(--font-display); letter-spacing: var(--tracking-display); cursor: pointer; transition: color var(--dur-short) var(--ease-out); }
+.step-tab:hover, .step-tab:active, .step-tab[aria-selected="true"] { color: var(--color-mark); }
+.step-tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+.step-panel { margin-top: var(--space-xl); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-lg); align-items: start; }
+.step-line { grid-column: 1 / 5; display: flex; flex-direction: column; gap: var(--space-md); }
+.step-line h3 { font: var(--display-weight) var(--text-title)/1.15 var(--font-display); letter-spacing: var(--tracking-display); max-width: 22ch; }
+.step-line p { color: var(--color-ink-2); max-width: 34ch; }
+.step-where { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.step-panel .shot { grid-column: 5 / 13; }
+.step-panel .shot--check { grid-column: 5 / 13; aspect-ratio: 16 / 10; background: var(--color-paper-2); padding: var(--space-lg); display: flex; flex-direction: column; justify-content: center; gap: var(--space-md); outline: 1px solid var(--color-rule); outline-offset: -1px; }
+.mini-verdict { background: var(--color-paper); border: 1px solid var(--color-rule); padding: var(--space-md) var(--space-lg); display: flex; flex-direction: column; gap: var(--space-xs); }
+.mini-verdict .mv-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.mini-verdict .mv-name { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.02em; }
+.mini-verdict .mv-pill { font-size: var(--text-xs); font-weight: 700; padding: var(--space-2xs) var(--space-sm); border-radius: 999px; background: var(--color-ok-tint); color: var(--color-ok); white-space: nowrap; }
+.mini-verdict .mv-meta { font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.mini-verdict .mv-line { font-size: var(--text-sm); color: var(--color-ink-2); border-top: 1px solid var(--color-rule); padding-top: var(--space-xs); font-variant-numeric: tabular-nums; }
+.mini-verdict .mv-line b { color: var(--color-ok); }
+.mini-verdict .mv-deadline { font-size: var(--text-sm); font-weight: 500; color: var(--color-mark-text); }
+.mini-verdict-card--look { border-left-color: var(--color-warn); }
+.mini-verdict-card--look .mv-pill { background: var(--color-warn-tint); color: var(--color-warn); }
+.mini-verdict-card--look .mv-line b { color: var(--color-warn); }
+
+/* Eligibility */
+.rules { background: var(--color-paper-2); padding-block: var(--section-gap-s); }
+.rules__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
+.rules__text { grid-column: 1 / 9; }
+.rules__text .lead { margin-top: var(--space-md); }
+.rules__table { width: 100%; margin-top: var(--space-xl); border-collapse: collapse; }
+.rules__table tr { border-top: var(--rule-hair) solid var(--color-rule); }
+.rules__table tr:first-child { border-top: 0; }
+.rules__table th, .rules__table td { padding-block: var(--space-lg); vertical-align: top; text-align: left; }
+.rules__table th { width: 36%; padding-right: var(--space-lg); font: var(--display-weight) var(--text-title)/1.15 var(--font-display); letter-spacing: var(--tracking-display); color: var(--color-ink); }
+.rules__table td { color: var(--color-ink-2); }
+.rules__shot { grid-column: 9 / 13; }
+.shot--tall { aspect-ratio: 562 / 800; }
+
+/* Safety */
+.safety { padding-block: var(--section-gap) var(--section-gap-l); }
+.safety__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); }
+.safety__head { grid-column: 4 / 13; font-size: var(--text-display); }
+.safety__table { grid-column: 4 / 13; width: 100%; border-collapse: collapse; }
+.safety__table tr { border-top: var(--rule-hair) solid var(--color-rule); }
+.safety__table th, .safety__table td { padding-block: var(--space-lg); vertical-align: top; text-align: left; }
+.safety__table th { width: 30%; padding-right: var(--space-lg); font: var(--display-weight) var(--text-title)/1.15 var(--font-display); letter-spacing: var(--tracking-display); color: var(--color-ink); }
+.safety__table td { color: var(--color-ink-2); }
+
+/* Run it for real */
+.real { background: var(--color-ink); color: var(--color-paper); padding-block: calc(var(--section-gap-l) + var(--space-lg)) var(--section-gap-s); }
+.real :focus-visible { outline-color: var(--color-paper); }
+.real__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: start; }
+.real__text { grid-column: 1 / 5; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-lg); }
+.real__text .lead { color: var(--color-paper-2); max-width: 46ch; }
+.cmd { display: flex; align-items: center; gap: var(--space-sm); width: 100%; background: var(--color-ink-2); border: 1px solid var(--color-paper-line); padding: var(--space-sm) var(--space-md); font-family: var(--font-mono); font-size: 13px; color: var(--color-paper); overflow-x: auto; }
+.cmd code { white-space: nowrap; }
+.cmd .cmd-copy { margin-left: auto; appearance: none; border: 1px solid var(--color-paper-line-strong); background: none; color: var(--color-paper); font: 500 12px/1 var(--font-body); min-height: 44px; padding: var(--space-xs) var(--space-md); cursor: pointer; flex: none; transition: background-color var(--dur-short) var(--ease-out); }
+.cmd .cmd-copy:hover { background: var(--color-paper-hover); }
+.cmd .cmd-copy:active { transform: translateY(1px); }
+.cmd .cmd-copy:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; }
+.real__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
+.real__table { grid-column: 5 / 13; width: 100%; border-collapse: collapse; }
+.real__table tr { border-top: var(--rule-hair) solid var(--color-paper-line); }
+.real__table tr:first-child { border-top: 0; }
+.real__table th, .real__table td { padding-block: var(--space-md); vertical-align: top; text-align: left; }
+.real__table th { width: 30%; padding-right: var(--space-lg); font: var(--display-weight) var(--text-title)/1.15 var(--font-display); letter-spacing: var(--tracking-display); color: var(--color-paper); }
+.real__table td { color: var(--color-paper-2); font-size: var(--text-md); line-height: 1.45; }
+.real__table .real__tag { display: inline-block; font-size: var(--text-xs); font-weight: 500; color: var(--color-paper); border: 1px solid var(--color-paper-line-strong); padding: var(--space-3xs) var(--space-xs); margin-top: var(--space-2xs); }
+
+/* Close */
+.close { background: var(--color-mark); color: var(--color-mark-ink); --color-focus: var(--color-ink); padding-block: var(--section-gap-s); }
+.close__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); align-items: center; }
+.close__text { grid-column: 1 / 6; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-lg); }
+.close__shot { grid-column: 7 / 13; }
+.close .caption { color: var(--color-mark-ink); }
+.close .link { color: var(--color-mark-ink); }
+.close .link:hover { color: var(--color-paper-2); }
+.close .btn:focus-visible { outline-color: var(--color-ink); }
+
+/* Footer */
+.footer { padding-block: var(--space-3xl) var(--space-xl); }
+.footer__inner { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-lg); align-items: start; }
+.footer__brand { grid-column: 1 / 6; display: flex; flex-direction: column; gap: var(--space-md); }
+.footer__line { color: var(--color-ink-2); max-width: 34ch; }
+.footer__links { grid-column: 7 / 11; display: flex; flex-wrap: wrap; gap: var(--space-lg); }
+.footer__links a { color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; text-decoration: none; transition: color var(--dur-short) var(--ease-out); }
+.footer__links a:hover { color: var(--color-mark); }
+.footer__links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+.footer__legal { grid-column: 7 / 13; color: var(--color-muted); font-size: var(--text-sm); }
+
+@media (max-width: 60rem) {
+  .nav__links > a:not(.btn) { display: none; }
+  .hero__head { position: relative; }
+  .hero__field { left: calc((100% - 2 * var(--gap-columns)) / 3); right: calc(-1 * var(--gutter)); }
+  .hero__text { grid-column: 1 / -1; }
+  .hero__shot { grid-column: 1 / -1; }
+  .hero .caption { color: var(--color-muted); }
+  .check__text, .check__preview { grid-column: 1 / -1; }
+  .how__head h2, .how__head .lead { grid-column: 1 / -1; }
+  .step-line { grid-column: 1 / -1; }
+  .step-panel .shot, .step-panel .shot--check { grid-column: 1 / -1; }
+  .step-panel .shot--check { aspect-ratio: auto; }
+  .rules__text, .rules__shot { grid-column: 1 / -1; }
+  .rules__shot { max-width: 26rem; }
+  .safety__head, .safety__table { grid-column: 1 / -1; }
+  .real__text, .real__table { grid-column: 1 / -1; }
+  .close__text, .close__shot { grid-column: 1 / -1; }
+  .footer__brand, .footer__links, .footer__legal { grid-column: 1 / -1; }
+}
+@media (max-width: 40rem) {
+  .rules__table th, .rules__table td, .safety__table th, .safety__table td, .real__table th, .real__table td { display: block; width: auto; padding-right: 0; }
+  .rules__table th, .safety__table th, .real__table th { padding-bottom: var(--space-xs); }
+  .rules__table td, .safety__table td, .real__table td { padding-top: 0; }
+  .real__table td { padding-bottom: var(--space-md); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn, .link, .nav__links > a:not(.btn), .step-tab, .footer__links a, .cmd .cmd-copy { transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="container nav__inner">
+    <a class="wordmark" href="#top" aria-label="Costco Adjuster"><span class="wordmark__text"><span class="wordmark__first">Costco</span><span class="wordmark__second">Adjuster</span></span></a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#check">Check an order</a>
+      <a href="#how">How it works</a>
+      <a href="#eligibility">Eligibility</a>
+      <a href="#real">Run it for real</a>
+      <a class="btn btn--sm" href="app/">Try it</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" id="top">
+    <div class="container hero__inner">
+      <div class="hero__head">
+        <div class="hero__field" aria-hidden="true"></div>
+        <div class="hero__head-inner"><h1>When Costco drops<br>the price.</h1><span class="overprint" aria-hidden="true">When Costco drops<br>the price.</span></div>
+      </div>
+      <div class="hero__text">
+        <p class="lead">Check any Costco.com order in your browser. No account, no install.</p>
+        <div class="hero__actions">
+          <a class="btn" href="app/">Try it</a>
+          <a class="link" href="#real">Run it for real</a>
+        </div>
+      </div>
+      <div class="hero__shot">
+        <figure class="shot" data-slot="hero" data-kind="product" data-alt="The Costco Adjuster dashboard after a check, showing eligible and needs-a-look items">
+          <img src="img/dashboard.png" width="1280" height="800" alt="Costco Adjuster dashboard showing $145.00 owed, a Dyson vacuum eligible for $100.00 and a Le Creuset Dutch oven that needs a look." fetchpriority="high">
+        </figure>
+        <p class="caption">The dashboard after a check.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="check" id="check">
+    <div class="container check__grid">
+      <div class="check__text">
+        <h2>Check an order in 30 seconds.</h2>
+        <p class="lead">Enter what you paid and today’s price. Get the verdict and request.</p>
+        <a class="btn" href="app/#checker">Open the checker</a>
+        <p class="check__note">Runs in this page. Nothing is sent to Costco.</p>
+      </div>
+      <div class="check__preview" aria-label="Example checker result">
+        <div class="verdict-card">
+          <div class="verdict-card__top">
+            <div>
+              <div class="verdict-card__name">Dyson V15 Detect Absolute Cordless Vacuum</div>
+              <div class="verdict-card__meta">Paid $749.99, now $649.99.</div>
+            </div>
+            <span class="verdict-card__pill">Eligible</span>
+          </div>
+          <div class="verdict-card__row"><span>Deadline Dec 25, 2026 · 1 day left</span><span class="verdict-card__amount">$100.00</span></div>
+          <div class="verdict-card__deadline">Promo ends Dec 25.</div>
+        </div>
+        <div class="verdict-card verdict-card--look">
+          <div class="verdict-card__top">
+            <div>
+              <div class="verdict-card__name">Le Creuset 5.5 qt. Round Dutch Oven</div>
+              <div class="verdict-card__meta">Paid $419.95, now $379.95.</div>
+            </div>
+            <span class="verdict-card__pill">Needs a look</span>
+          </div>
+          <div class="verdict-card__row"><span>Deadline Jan 2, 2027 · 9 days left</span><span class="verdict-card__amount">Up to $40.00</span></div>
+          <div class="verdict-card__deadline">Confirm before filing.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="container">
+      <div class="how__head">
+        <h2>From order to request.</h2>
+        <p class="lead">Two steps run in your browser. Two need your Mac.</p>
+      </div>
+      <div class="switch" data-switch>
+        <div class="steps" role="tablist" aria-label="How Costco Adjuster works">
+          <button class="step-tab" type="button" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="true">Check</button>
+          <button class="step-tab" type="button" role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="false" tabindex="-1">Preview</button>
+          <button class="step-tab" type="button" role="tab" id="tab-sync" aria-controls="panel-sync" aria-selected="false" tabindex="-1">Sync</button>
+          <button class="step-tab" type="button" role="tab" id="tab-file" aria-controls="panel-file" aria-selected="false" tabindex="-1">File</button>
+        </div>
+        <div class="step-panel" role="tabpanel" id="panel-check" aria-labelledby="tab-check">
+          <div class="step-line">
+            <span class="step-where">In your browser</span>
+            <h3>Paste an order item. Get a verdict.</h3>
+            <p>Enter what you paid and today’s price. The checker applies Costco’s terms.</p>
+          </div>
+          <div class="shot shot--check">
+            <div class="mini-verdict">
+              <div class="mv-top"><span class="mv-name">Dyson V15 Detect Absolute Cordless Vacuum</span><span class="mv-pill">Eligible</span></div>
+              <div class="mv-meta">Paid $749.99, now $649.99.</div>
+              <div class="mv-line">Deadline Dec 25, 2026 (<b>$100.00 back</b>)</div>
+              <div class="mv-deadline">Promo ends Dec 25.</div>
+            </div>
+            <div class="mini-verdict mini-verdict-card--look">
+              <div class="mv-top"><span class="mv-name">Le Creuset 5.5 qt. Round Dutch Oven</span><span class="mv-pill">Needs a look</span></div>
+              <div class="mv-meta">Paid $419.95, now $379.95.</div>
+              <div class="mv-line">Promo already applied. <b>Confirm before filing</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="step-panel" role="tabpanel" id="panel-preview" aria-labelledby="tab-preview" hidden>
+          <div class="step-line">
+            <span class="step-where">In your browser</span>
+            <h3>Walk the dashboard with sample data.</h3>
+            <p>See what’s owed, watch a simulated check, open a case, review a request.</p>
+          </div>
+          <figure class="shot" data-slot="watch" data-kind="product" data-alt="The live panel showing the background browser checking items one by one">
+            <img src="img/watch.png" width="2560" height="1800" alt="Costco Adjuster live panel: running browser in the background, checking 7 of 11, 58 percent." loading="lazy">
+          </figure>
+        </div>
+        <div class="step-panel" role="tabpanel" id="panel-sync" aria-labelledby="tab-sync" hidden>
+          <div class="step-line">
+            <span class="step-where">On your Mac</span>
+            <h3>Sign in once. Sync your orders.</h3>
+            <p>The local app opens a real Costco window, 2FA and all, and reads 30 days of orders.</p>
+          </div>
+          <figure class="shot" data-slot="connect" data-kind="product" data-alt="The local app onboarding screen asking to connect a Costco account">
+            <img src="img/connect.png" width="1280" height="800" alt="Costco Adjuster connect screen: sign in once in a real Costco window, checks run in the background, you approve every request." loading="lazy">
+          </figure>
+        </div>
+        <div class="step-panel" role="tabpanel" id="panel-file" aria-labelledby="tab-file" hidden>
+          <div class="step-line">
+            <span class="step-where">On your Mac</span>
+            <h3>Check live prices. Fill the form.</h3>
+            <p>The local app checks live prices and fills Costco’s price-adjustment form. You approve every request.</p>
+          </div>
+          <figure class="shot" data-slot="file" data-kind="product" data-alt="The review and file dialog showing the exact fields sent to Costco">
+            <img src="img/file.png" width="1280" height="800" alt="Costco Adjuster review and file dialog with order, item, price paid, current price and a $100.00 adjustment requested." loading="lazy">
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rules" id="eligibility">
+    <div class="container rules__grid">
+      <div class="rules__text">
+        <h2>What Costco’s terms allow.</h2>
+        <p class="lead">Rules from Costco Customer Service CU1491, v35.0.</p>
+        <table class="rules__table">
+          <tbody>
+            <tr><th scope="row">30-day window</th><td>Price reduced within 30 days of purchase on a Costco.com order. Not for resellers.</td></tr>
+            <tr><th scope="row">Dated promotions</th><td>Submit while the promo is active and within 30 days of purchase.</td></tr>
+            <tr><th scope="row">Promo already applied</th><td>If a promo price was already deducted, confirm before filing. It’s the most common denial reason.</td></tr>
+            <tr><th scope="row">Not covered</th><td>Precious metals, warehouse purchases, Special Order Kiosk, Home Improvement. Tires and wheels online are included.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="rules__shot">
+        <figure class="shot shot--tall" data-slot="evidence" data-kind="product" data-alt="A Costco Adjuster case drawer with its evidence snapshot">
+          <img src="img/evidence.png" width="562" height="800" alt="Costco Adjuster case drawer: Le Creuset Dutch oven needs a look at 58 percent confidence, with timeline and evidence snapshot." loading="lazy">
+        </figure>
+        <p class="caption">A case with its evidence snapshot.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="safety" id="safety">
+    <div class="container safety__grid">
+      <h2 class="safety__head">Your login stays on your Mac.</h2>
+      <table class="safety__table">
+        <tbody>
+          <tr><th scope="row">Local session</th><td>A Chromium profile on this Mac holds the session.</td></tr>
+          <tr><th scope="row">No password stored</th><td>You sign in directly with Costco, 2FA and all.</td></tr>
+          <tr><th scope="row">No cloud account</th><td>Orders and prices live in a local SQLite file.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="real" id="real">
+    <div class="container real__grid">
+      <div class="real__text">
+        <h2>Run it for real on this Mac.</h2>
+        <p class="lead">Signs in, syncs orders, checks prices, fills the form.</p>
+        <div class="cmd"><code>cd ~/costco-adjuster &amp;&amp; npm run dev</code><button class="cmd-copy" type="button" data-copy-cmd>Copy</button></div>
+        <div class="real__actions">
+          <a class="btn btn--paper" href="http://localhost:3000/app" target="_blank" rel="noopener">Open localhost:3000/app</a>
+          <a class="link link--paper" href="app/">Try the web preview</a>
+        </div>
+      </div>
+      <table class="real__table">
+        <tbody>
+          <tr><th scope="row">Real Costco login</th><td>Headed sign-in with 2FA.<br><span class="real__tag">Web version cannot</span></td></tr>
+          <tr><th scope="row">Order sync</th><td>Reads 30 days of Costco.com orders.<br><span class="real__tag">Web version cannot</span></td></tr>
+          <tr><th scope="row">Live price checks</th><td>Checks live prices.<br><span class="real__tag">Web version cannot</span></td></tr>
+          <tr><th scope="row">Form fill</th><td>Fills Costco’s price-adjustment form. You press Submit.<br><span class="real__tag">Web version cannot</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="close" id="try">
+    <div class="container close__grid">
+      <div class="close__text">
+        <h2>Try it in your browser.</h2>
+        <p class="lead">No account. No install. Nothing leaves this page.</p>
+        <div class="hero__actions">
+          <a class="btn" href="app/">Try it</a>
+          <a class="link" href="#real">Run it for real</a>
+        </div>
+      </div>
+      <div class="close__shot">
+        <figure class="shot" data-slot="watching" data-kind="product" data-alt="The Costco Adjuster dashboard when nothing has dropped">
+          <img src="img/watching.png" width="2560" height="1800" alt="Costco Adjuster dashboard: nothing to claim right now, we’ll keep watching until Jan 17." loading="lazy">
+        </figure>
+        <p class="caption">When nothing has dropped, it keeps watching.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <a class="wordmark" href="#top" aria-label="Costco Adjuster"><span class="wordmark__text"><span class="wordmark__first">Costco</span><span class="wordmark__second">Adjuster</span></span></a>
+      <p class="footer__line">A local app for Costco.com price adjustments. The web preview runs in your browser.</p>
+    </div>
+    <nav class="footer__links" aria-label="Footer">
+      <a href="#check">Check an order</a>
+      <a href="#how">How it works</a>
+      <a href="#eligibility">Eligibility</a>
+      <a href="#real">Run it for real</a>
+      <a href="app/">Try it</a>
+    </nav>
+    <p class="footer__legal">Rules: Costco Customer Service CU1491, v35.0. Not affiliated with Costco Wholesale Corporation.</p>
+  </div>
+</footer>
+<script>
+document.querySelectorAll('[data-switch]').forEach((sw) => {
+  const tabs = [...sw.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+  const select = (i, focus) => {
+    tabs.forEach((t, j) => {
+      const on = j === i;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      panels[j].hidden = !on;
+    });
+    if (focus) tabs[i].focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select((i + 1) % tabs.length, true); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length, true); }
+      else if (e.key === 'Home') { e.preventDefault(); select(0, true); }
+      else if (e.key === 'End') { e.preventDefault(); select(tabs.length - 1, true); }
+    });
+  });
+  select(0);
+});
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+document.querySelectorAll('[data-copy-cmd]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const code = btn.previousElementSibling;
+    await copyText(code ? code.textContent : '');
+    const old = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  });
+});
+</script>
+<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+</body>
+</html>

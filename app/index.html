@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Costco Adjuster — in-browser preview &amp; eligibility checker</title>
+<meta name="description" content="Preview the Costco Adjuster app with sample data and check any Costco.com order against Costco's price-adjustment terms (CU1491 v35.0) in your browser.">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div id="view-app" class="view app-body" hidden>
+  <div class="brand-stripe"></div>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="mark" href="../" aria-label="Costco Adjuster home">A</a>
+      <a class="wordmark" href="../">Adjuster</a>
+      <span class="top-div" aria-hidden="true"></span>
+      <span class="top-label">Costco price adjustments</span>
+      <span class="preview-pill">Web preview · sample data</span>
+      <div class="top-right">
+        <a class="top-link" href="#real">Run it for real</a>
+        <div class="demo-wrap">
+          <button class="demo-btn" type="button" id="demo-btn" aria-expanded="false" aria-controls="demo-menu">Demo <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="demo-menu" id="demo-menu" hidden>
+            <a href="#app/onboarding">Onboarding <span>start</span></a>
+            <a href="#app/dashboard">Dashboard <span>ready</span></a>
+            <a href="#app/checking">Checking <span>live run</span></a>
+            <a href="#app/look">Needs a look <span>filtered</span></a>
+            <a href="#app/empty">Empty state <span>nothing to claim</span></a>
+            <hr>
+            <a href="#checker">Eligibility checker <span>real utility</span></a>
+            <a href="#real">Run it for real <span>local app</span></a>
+            <a href="../">Landing <span>home</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="app-main" class="app-main"></main>
+  <div id="drawer-root"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+</div>
+
+<div id="view-checker" class="view app-body" hidden>
+  <div class="brand-stripe"></div>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="mark" href="../" aria-label="Costco Adjuster home">A</a>
+      <a class="wordmark" href="../">Adjuster</a>
+      <span class="top-div" aria-hidden="true"></span>
+      <span class="top-label">Eligibility checker</span>
+      <span class="preview-pill">Runs in your browser</span>
+      <div class="top-right">
+        <a class="top-link" href="#app">Preview the app</a>
+        <a class="top-link" href="#real">Run it for real</a>
+      </div>
+    </div>
+  </header>
+  <main class="checker-main">
+    <div class="checker-head">
+      <p class="eyebrow">ELIGIBILITY CHECKER · CU1491 v35.0</p>
+      <h1>Check an order against Costco’s terms.</h1>
+      <p class="lede">Enter what you paid and today’s price. We apply Costco’s price-adjustment rules and show the verdict, the deadline, and a ready-to-copy request.</p>
+    </div>
+    <div class="checker-grid">
+      <section class="card form-card" aria-labelledby="form-title">
+        <h2 id="form-title">Add an order item</h2>
+        <p class="card-sub">One item at a time, or paste a whole order below. Nothing leaves this page.</p>
+        <form id="item-form" novalidate>
+          <div class="field-grid">
+            <div class="field full">
+              <label for="f-name">Item name</label>
+              <input id="f-name" name="name" type="text" autocomplete="off" placeholder="Dyson V15 Detect Absolute Cordless Vacuum" aria-describedby="e-name">
+              <p class="err" id="e-name" hidden></p>
+            </div>
+            <div class="field half">
+              <label for="f-item">Item number <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input id="f-item" name="itemNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="4000157">
+            </div>
+            <div class="field half">
+              <label for="f-order">Order number <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input id="f-order" name="orderNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="14827365022">
+            </div>
+            <div class="field half">
+              <label for="f-date">Purchase date</label>
+              <input id="f-date" name="purchaseDate" type="date" aria-describedby="e-date">
+              <p class="err" id="e-date" hidden></p>
+            </div>
+            <div class="field half">
+              <label for="f-qty">Quantity</label>
+              <input id="f-qty" name="quantity" type="number" min="1" step="1" value="1" inputmode="numeric" aria-describedby="e-qty">
+              <p class="err" id="e-qty" hidden></p>
+            </div>
+            <div class="field half">
+              <label for="f-paid">Price paid (per unit)</label>
+              <input id="f-paid" name="pricePaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="749.99" aria-describedby="e-paid">
+              <p class="err" id="e-paid" hidden></p>
+            </div>
+            <div class="field half">
+              <label for="f-now">Current price (per unit)</label>
+              <input id="f-now" name="currentPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="649.99" aria-describedby="e-now">
+              <p class="err" id="e-now" hidden></p>
+            </div>
+            <div class="field half">
+              <label for="f-promo">Promo end date <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input id="f-promo" name="promoEnd" type="date" aria-describedby="e-promo">
+              <p class="hint">Leave blank if this is not a dated promotion.</p>
+              <p class="err" id="e-promo" hidden></p>
+            </div>
+            <div class="field half">
+              <label for="f-limit">Promo quantity limit <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input id="f-limit" name="promoLimit" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 2" aria-describedby="e-limit">
+              <p class="hint">Eligible up to this many units.</p>
+              <p class="err" id="e-limit" hidden></p>
+            </div>
+            <div class="field half">
+              <label for="f-where">Where bought</label>
+              <select id="f-where" name="where">
+                <option value="costco.com">Costco.com</option>
+                <option value="warehouse">Costco warehouse</option>
+                <option value="special">Special Order Kiosk / Home Improvement</option>
+              </select>
+            </div>
+            <div class="field half">
+              <label for="f-cat">Category</label>
+              <select id="f-cat" name="category">
+                <option value="general">General item</option>
+                <option value="tires">Tires &amp; wheels</option>
+                <option value="metals">Precious metals (gold, silver, platinum)</option>
+                <option value="special">Special Order Kiosk</option>
+                <option value="home">Home Improvement</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="f-applied" class="check-label">
+                <input id="f-applied" name="promoApplied" type="checkbox">
+                <span>A promotional price was already applied to this order</span>
+              </label>
+              <p class="hint">Check this if a promo discount was already deducted from what you paid.</p>
+            </div>
+            <div class="field full">
+              <label for="f-ambiguous" class="check-label">
+                <input id="f-ambiguous" name="promoAmbiguous" type="checkbox">
+                <span>This order had an order-level discount that may include this item</span>
+              </label>
+              <p class="hint">Needs a look: confirm whether this item’s promotional price was already applied before filing.</p>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-red">Add item</button>
+            <button type="button" class="btn btn-ghost" data-action="load-sample">Load sample order</button>
+          </div>
+        </form>
+        <details class="paste-box">
+          <summary>Paste order items instead</summary>
+          <p>One item per line, fields separated by <b>|</b> or a tab: name | item number | purchase date | price paid | quantity | current price | promo end date | promo already applied | where bought | category | promo limit | order discount. Trailing fields are optional.</p>
+          <textarea id="paste-input" rows="4" spellcheck="false" aria-label="Paste order items" placeholder="Dyson V15 Detect | 4000157 | 2026-12-14 | 749.99 | 1 | 649.99 | 2026-12-25 | no | costco.com | general"></textarea>
+          <button type="button" class="btn btn-blue btn-sm" data-action="add-pasted">Add pasted items</button>
+          <p class="paste-error" id="paste-error" hidden></p>
+          <div class="ai-assist" id="ai-assist" hidden>
+            <div class="ai-head">
+              <span class="ai-title">AI assist <span class="ai-opt">optional · bring your own key</span></span>
+              <span class="ai-status" id="ai-status">AI off: no key set — using the built-in parser</span>
+            </div>
+            <p class="hint">Parse a pasted Costco.com order confirmation into items. Without a key, a built-in parser runs in this page. With a key, the pasted text is sent only to the provider you choose; the key stays in this browser.</p>
+            <div class="ai-controls">
+              <button type="button" class="btn btn-blue btn-sm" data-action="ai-parse">Parse pasted order with AI</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="ai-settings-toggle" aria-expanded="false" aria-controls="ai-settings">AI settings</button>
+            </div>
+            <div class="ai-settings" id="ai-settings" hidden>
+              <div class="field">
+                <label for="ai-provider">Provider</label>
+                <select id="ai-provider">
+                  <option value="openai">OpenAI</option>
+                  <option value="anthropic">Anthropic</option>
+                  <option value="gemini">Google Gemini</option>
+                  <option value="openrouter">OpenRouter</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ai-key">API key</label>
+                <input id="ai-key" type="password" autocomplete="off" placeholder="sk-…">
+              </div>
+              <div class="ai-settings-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-action="ai-save">Save key</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-action="ai-forget">Forget key</button>
+              </div>
+              <p class="hint">Stored in this browser only (localStorage). Sent only to the provider you choose. Use a low-budget, restricted key.</p>
+            </div>
+            <p class="paste-error" id="ai-error" hidden></p>
+          </div>
+        </details>
+      </section>
+      <section class="card list-card" aria-labelledby="list-title">
+        <div class="list-head"><h2 id="list-title">Items to check</h2><span class="count-pill" id="item-count">0</span></div>
+        <div id="item-list" class="item-list"></div>
+        <button type="button" class="btn btn-red btn-lg btn-block" id="run-checker" data-action="run-checker" disabled>Check eligibility</button>
+        <p class="checker-note">Rules: Costco Customer Service CU1491, v35.0 (published Dec 21, 2026). Costco can deny at its discretion.</p>
+      </section>
+    </div>
+    <section id="results" class="results" hidden aria-live="polite"></section>
+  </main>
+  <div id="toast-root-checker"></div>
+</div>
+
+<div id="view-real" class="view app-body" hidden>
+  <div class="brand-stripe"></div>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="mark" href="../" aria-label="Costco Adjuster home">A</a>
+      <a class="wordmark" href="../">Adjuster</a>
+      <span class="top-div" aria-hidden="true"></span>
+      <span class="top-label">Run it for real</span>
+      <span class="preview-pill">On your Mac</span>
+      <div class="top-right">
+        <a class="top-link" href="#checker">Eligibility checker</a>
+        <a class="top-link" href="#app">Preview the app</a>
+      </div>
+    </div>
+  </header>
+  <main class="real-main">
+    <div class="real-head">
+      <p class="eyebrow">RUN IT FOR REAL · LOCAL APP</p>
+      <h1>Run it for real on this Mac.</h1>
+      <p class="lede">The local app signs in to Costco, syncs orders, checks live prices, and fills the form.</p>
+    </div>
+    <div class="real-grid">
+      <section class="card real-card" aria-labelledby="real-start-title">
+        <h2 id="real-start-title">Start the local app</h2>
+        <div class="real-steps">
+          <div class="real-step"><b>1</b><span>Start the app from the project folder.</span></div>
+          <div class="real-step"><b>2</b><span>Open <span class="num">localhost:3000/app</span> in your browser.</span></div>
+          <div class="real-step"><b>3</b><span>Connect your Costco account once, then press Run check.</span></div>
+        </div>
+        <div class="cmd"><code>cd ~/costco-adjuster &amp;&amp; npm run dev</code><button class="cmd-copy" type="button" data-copy-cmd>Copy</button></div>
+        <div class="real-actions">
+          <a class="btn btn-red" href="http://localhost:3000/app" target="_blank" rel="noopener">Open localhost:3000/app</a>
+          <a class="btn btn-ghost" href="#app">Try the web preview</a>
+        </div>
+        <p class="real-note">No password stored. No cloud account. One approval per request.</p>
+      </section>
+      <section class="card real-table-card" aria-labelledby="real-table-title">
+        <h2 id="real-table-title">What the local app does that the web version can’t</h2>
+        <table class="real-table">
+          <tbody>
+            <tr><th>Real Costco login</th><td>A headed sign-in window with 2FA. The session stays in a local profile.<br><span class="real-tag">Web version cannot</span></td></tr>
+            <tr><th>Order sync</th><td>Reads your last 30 days of Costco.com orders.<br><span class="real-tag">Web version cannot</span></td></tr>
+            <tr><th>Live price checks</th><td>Checks current prices in a background browser and saves a snapshot as evidence.<br><span class="real-tag">Web version cannot</span></td></tr>
+            <tr><th>Form fill</th><td>Fills Costco’s price-adjustment form from the saved snapshot. You press Submit.<br><span class="real-tag">Web version cannot</span></td></tr>
+            <tr><th>Tracking</th><td>Submitted, approved, credit expected by, credited.<br><span class="real-tag">Web version cannot</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <p class="real-foot">The web version runs entirely in your browser: the <a class="link" href="#checker">eligibility checker</a> applies Costco Customer Service CU1491 v35.0 and writes the request text. Live checks and filing happen locally, never on the website.</p>
+  </main>
+  <div id="toast-root-real"></div>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
